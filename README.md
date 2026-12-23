@@ -2,7 +2,7 @@
 
 Site vitrine d'ADHEPRINT, fabricant algérien de rubans adhésifs publicitaires et techniques.
 
-Tout le site tient dans `index.html` (HTML, CSS, JavaScript et police intégrée). Ouvrez ce fichier dans un navigateur pour le voir : il n'y a rien à installer.
+Le site tient dans `index.html` (HTML, CSS, JavaScript et police intégrée) et dans le dossier `images/`, utilisé par la galerie des poignées. Ouvrez `index.html` dans un navigateur pour le voir : il n'y a rien à installer. Les chemins sont relatifs, donc compatibles avec GitHub Pages.
 
 ## Avant la mise en ligne
 
@@ -11,6 +11,24 @@ Remplacez les coordonnées fictives dans le pied de page de `index.html` (cherch
 ## Formulaire de devis
 
 Le site n'a pas de serveur. Le formulaire vérifie les champs et rédige un e-mail que le visiteur envoie depuis sa propre messagerie.
+
+## Fiches produits et galerie des poignées
+
+Chaque produit a une fiche ouverte par « Plus de détails ». Son adresse peut être partagée : `index.html#fiche-publicitaire` et `index.html#fiche-poignee`.
+
+La galerie utilise `images/messad.jpg`, `images/azaghar.jpg` et `images/ifri.png`, copies exactes des fichiers reçus. Le gros plan et l'image du pack sont des recadrages faits par le CSS ; aucun fichier n'est retouché.
+
+Pour remplacer une image, gardez son nom, puis adaptez dans `index.html` (classe `poignee`) :
+
+- `--l`, `--h` : largeur et hauteur de l'image en pixels, à reporter aussi dans `width` et `height` ;
+- `--px`, `--py`, `--pl`, `--ph` : position et taille de la poignée ;
+- `--vx`, `--vy`, `--vl`, `--vh` : partie de l'image affichée.
+
+À savoir avant la mise en ligne :
+
+- `ifri.png` contient des métadonnées indiquant une image générée par IA, et son code-barres est illisible. Remplacez-la par une photo du produit.
+- Sur `messad.jpg`, la poignée ne fait qu'environ 58 × 90 pixels : le gros plan est flou. L'image porte aussi la signature « L'Empreinte Magique ».
+- Ces marques et ces images appartiennent à leurs propriétaires. Demandez leur accord.
 
 ## Références clients
 

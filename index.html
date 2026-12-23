@@ -225,12 +225,12 @@ a { color: var(--bleu-vif); text-underline-offset: .2em; }
 .usages { margin-bottom: 2rem; }
 .usages li { position: relative; padding: .22rem 0 .22rem 1.75rem; }
 .usages li::before { content: ""; position: absolute; left: 0; top: .78em; width: 1.05rem; height: .5rem; background: var(--bleu-vif); }
-.fiche .bouton { align-self: flex-start; margin-top: auto; }
+.fiche__actions { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: auto; }
 
 @media (max-width: 860px) { .fiches { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 460px) {
   .fiche dl > div { grid-template-columns: 1fr; gap: .1rem; }
-  .fiche .bouton { align-self: stretch; }
+  .fiche__actions .bouton { width: 100%; }
 }
 
 /* ==========================================================================
@@ -300,7 +300,97 @@ select.saisie {
 }
 
 /* ==========================================================================
-   9. Pied de page
+   9. Fiches détaillées et galerie des poignées
+   ========================================================================== */
+html.fige { overflow: hidden; }
+
+.detail, .zoom { width: 100%; max-width: none; height: 100vh; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; color: var(--texte); }
+.detail { overflow-y: auto; overscroll-behavior: contain; scroll-padding-top: 6rem; background: var(--blanc); }
+html:not(.js) .detail:target { display: block; position: fixed; inset: 0; z-index: 60; }  /* sans JavaScript */
+
+.detail__barre { position: sticky; top: 0; z-index: 2; background: var(--blanc); border-bottom: 1px solid var(--bleu-trait); }
+.detail__barre .cadre { display: flex; justify-content: space-between; align-items: center; gap: .8rem; min-height: var(--entete); }
+.detail__barre .bouton { min-height: 48px; padding-inline: 1.3rem; }
+.detail .cadre { max-width: calc(1120px + 2 * var(--marge)); }
+.detail__corps { padding-block: clamp(2rem, 4.5vw, 4rem) clamp(3rem, 7vw, 6rem); }
+.detail h3 { margin-bottom: .9rem; color: var(--bleu); }
+
+.detail__tete { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: center; }
+.detail__tete svg { width: 100%; height: auto; border-radius: 4px; background: var(--bleu); }
+.detail__tete .detail__visuel--vif { background: var(--bleu-vif); }
+.detail__tete p { margin-top: 1.1rem; max-width: 56ch; color: var(--texte-doux); font-size: 1.125rem; }
+
+.detail__bloc { margin-top: clamp(2.5rem, 5vw, 4.25rem); }
+.detail__bloc > p { max-width: 62ch; }
+.detail__bloc > p + p { margin-top: .8rem; }
+.detail__duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(2rem, 4vw, 4rem); }
+.detail .usages { margin-bottom: 0; }
+
+.fonds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1rem, 2.4vw, 2rem); }
+.fonds svg { width: 100%; height: auto; border-radius: 3px; }
+.fonds strong { display: block; margin-top: .8rem; color: var(--bleu); }
+
+.demande { padding: clamp(1.4rem, 3.2vw, 2.5rem); background: var(--bleu-pale); border-radius: 4px; }
+.demande dl { margin: 1.2rem 0 1.4rem; border-top: 2px solid var(--bleu); }
+.demande dl > div { display: grid; grid-template-columns: 11rem 1fr; gap: .1rem 1rem; padding: .7rem 0; border-bottom: 1px solid var(--bleu-trait); }
+.demande dt { font-weight: 700; color: var(--bleu); }
+.demande .bouton { margin-top: 1.4rem; }
+
+/* Galerie. Les images d’origine ne sont ni retouchées ni découpées : « .vue » n’en montre qu’une
+   partie. --l et --h : taille de l’image en pixels. --vx --vy --vl --vh : partie visible.
+   --px --py --pl --ph : position de la poignée. */
+.poignee { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto 1fr; gap: 1.4rem clamp(1.25rem, 3vw, 2.5rem); margin-top: clamp(2rem, 4vw, 3rem); padding-top: clamp(2rem, 4vw, 3rem); border-top: 1px solid var(--bleu-trait); }
+.poignee__texte { grid-column: 2; }
+.poignee__texte h4 { font-size: 1.3rem; font-weight: 800; line-height: 1.2; color: var(--bleu); }
+.poignee__texte p { margin-top: .5rem; color: var(--texte-doux); }
+.poignee__gros { grid-column: 1; grid-row: 1 / span 2; align-self: start; }
+.poignee__pack { grid-column: 2; align-self: end; }
+
+.loupe { display: block; width: 100%; padding: 0; border: 0; border-radius: 4px; overflow: hidden; background: var(--bleu); color: var(--blanc); text-align: left; cursor: zoom-in; }
+.loupe:hover { background: var(--bleu-vif); }
+.loupe__legende { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; padding: .7rem 1rem; font-size: .92rem; line-height: 1.4; }
+.loupe__legende strong { font-weight: 700; }
+.vue { position: relative; display: block; overflow: hidden; aspect-ratio: var(--vl) / var(--vh); background: var(--bleu-pale); }
+.vue img {
+  position: absolute; max-width: none;
+  width: calc(var(--l) / var(--vl) * 100%); height: calc(var(--h) / var(--vh) * 100%);
+  left: calc(var(--vx) / var(--vl) * -100%); top: calc(var(--vy) / var(--vh) * -100%);
+}
+/* L’ombre portée assombrit tout sauf la poignée */
+.vue__cadre {
+  position: absolute; border-radius: 2px;
+  left: calc((var(--px) - var(--vx)) / var(--vl) * 100%); top: calc((var(--py) - var(--vy)) / var(--vh) * 100%);
+  width: calc(var(--pl) / var(--vl) * 100%); height: calc(var(--ph) / var(--vh) * 100%);
+  box-shadow: 0 0 0 3px var(--blanc), 0 0 0 6px var(--bleu-vif), 0 0 0 2000px rgba(21, 19, 53, .36);
+}
+.poignees__note { margin-top: 2rem; font-size: .95rem; color: var(--texte-doux); }
+
+.zoom { overflow: hidden; background: var(--bleu-nuit); }
+.zoom[open] { display: flex; flex-direction: column; }
+.zoom__scene { position: relative; flex: 1; min-height: 0; overflow: hidden; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.zoom__scene.tire { cursor: grabbing; }
+.zoom__scene img { position: absolute; left: 0; top: 0; max-width: none; transform-origin: 0 0; transition: transform .22s ease-out; -webkit-user-drag: none; }
+.zoom__scene.direct img { transition: none; }
+.zoom__barre { flex: none; display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; padding: .8rem var(--marge); background: var(--bleu); }
+.zoom__barre .bouton { min-height: 46px; padding: .5rem 1rem; border-color: var(--bleu-clair); background: transparent; }
+.zoom__barre .bouton:hover { background: var(--blanc); border-color: var(--blanc); color: var(--bleu); }
+.zoom__barre .bouton--signe { width: 46px; padding: 0; font-size: 1.4rem; }
+.zoom__barre #zoom-fermer { background: var(--blanc); border-color: var(--blanc); color: var(--bleu); }
+#titre-contact:focus, #titre-apercu:focus { outline: none; }
+
+@media (max-width: 760px) {
+  .detail__tete, .detail__duo, .fonds, .poignee { grid-template-columns: minmax(0, 1fr); }
+  .poignee { grid-template-rows: none; }
+  .poignee__texte, .poignee__gros, .poignee__pack { grid-column: 1; grid-row: auto; }
+}
+@media (max-width: 460px) {
+  .detail__barre .bouton { padding-inline: clamp(.5rem, 3vw, .8rem); white-space: nowrap; font-size: clamp(.92rem, 4.4vw, 1.0625rem); }
+  .demande dl > div { grid-template-columns: 1fr; }
+  .demande .bouton { width: 100%; }
+}
+
+/* ==========================================================================
+   10. Pied de page
    ========================================================================== */
 .pied { border-top: 14px solid var(--bleu-vif); }
 .pied__grille { display: grid; grid-template-columns: 1.5fr 1.3fr 1fr; gap: 2.5rem clamp(2rem, 5vw, 5rem); padding-block: clamp(2.5rem, 5vw, 4rem); }
@@ -462,7 +552,10 @@ select.saisie {
               <li>Personnaliser un carton neutre sans l’imprimer</li>
               <li>Afficher une consigne, par exemple «&nbsp;Fragile&nbsp;»</li>
             </ul>
-            <a class="bouton bouton--contour" href="#contact" data-produit="Adhésif publicitaire">Devis pour ce ruban</a>
+            <div class="fiche__actions">
+              <a class="bouton" href="#fiche-publicitaire" data-fiche aria-label="Plus de détails sur l’adhésif publicitaire">Plus de détails</a>
+              <a class="bouton bouton--contour" href="#contact" data-produit="Adhésif publicitaire">Devis pour ce ruban</a>
+            </div>
           </div>
         </article>
 
@@ -484,7 +577,10 @@ select.saisie {
               <li>Porter les packs de boissons</li>
               <li>Porter les lots de produits ménagers</li>
             </ul>
-            <a class="bouton bouton--contour" href="#contact" data-produit="Adhésif de poignée">Devis pour cette poignée</a>
+            <div class="fiche__actions">
+              <a class="bouton" href="#fiche-poignee" data-fiche aria-label="Plus de détails sur l’adhésif de poignée">Plus de détails</a>
+              <a class="bouton bouton--contour" href="#contact" data-produit="Adhésif de poignée">Devis pour cette poignée</a>
+            </div>
           </div>
         </article>
       </div>
@@ -718,6 +814,176 @@ select.saisie {
   </div>
   <div class="pied__bas"><div class="cadre">© <span id="annee">2026</span> EURL ADHEPRINT</div></div>
 </footer>
+
+<!-- ======================= Fiches détaillées =======================
+     Ouvertes par les boutons « Plus de détails » de la rubrique Produits. -->
+<dialog class="detail" id="fiche-publicitaire" aria-labelledby="titre-fiche-publicitaire">
+  <div class="detail__barre">
+    <div class="cadre">
+      <a class="bouton bouton--contour" href="#produits" data-retour><span aria-hidden="true">←&nbsp;</span>Retour</a>
+      <a class="bouton" href="#contact" data-produit="Adhésif publicitaire">Demander un devis</a>
+    </div>
+  </div>
+  <div class="cadre detail__corps">
+    <div class="detail__tete">
+      <div>
+        <h2 id="titre-fiche-publicitaire">Adhésif publicitaire</h2>
+        <p>Un ruban d’emballage sur lequel votre logo, votre nom ou votre message se répète sur toute la longueur. Il ferme le carton et montre d’où il vient, de l’entrepôt jusqu’au client.</p>
+      </div>
+      <svg id="svg-rouleaux-detail" viewBox="0 0 640 430" role="img" aria-label="Trois rouleaux de ruban imprimé, sur fond havane, transparent et blanc"></svg>
+    </div>
+
+    <section class="detail__bloc">
+      <h3>Couleurs de fond</h3>
+      <ul class="fonds">
+        <li><svg id="svg-fond-havane" viewBox="520 0 480 160" aria-hidden="true"></svg><strong>Havane</strong>Un brun proche de celui du carton. Le ruban reste discret.</li>
+        <li><svg id="svg-fond-transparent" viewBox="520 0 480 160" aria-hidden="true"></svg><strong>Transparent</strong>Laisse voir le carton. Seule votre impression ressort.</li>
+        <li><svg id="svg-fond-blanc" viewBox="520 0 480 160" aria-hidden="true"></svg><strong>Blanc</strong>Un fond clair, bien visible sur un carton brun.</li>
+      </ul>
+    </section>
+
+    <div class="detail__bloc detail__duo">
+      <section>
+        <h3>Usages</h3>
+        <ul class="usages">
+          <li>Fermer les cartons d’expédition</li>
+          <li>Identifier vos colis en stock et en livraison</li>
+          <li>Personnaliser un carton neutre sans l’imprimer</li>
+          <li>Afficher une consigne, par exemple «&nbsp;Fragile&nbsp;»</li>
+        </ul>
+      </section>
+      <section>
+        <h3>Impression personnalisée</h3>
+        <p>Vous choisissez ce qui est imprimé&nbsp;: un logo, un nom ou un message. Nous préparons une maquette, vous la corrigez, puis vous la validez. L’impression ne démarre qu’après votre accord.</p>
+        <p><a href="#apercu" data-suite>Essayer votre marque sur un ruban</a></p>
+      </section>
+    </div>
+
+    <section class="detail__bloc demande">
+      <h3>Informations à fournir pour un devis</h3>
+      <p>Si un point n’est pas encore fixé, écrivez «&nbsp;à définir&nbsp;» dans le formulaire.</p>
+      <dl>
+          <div><dt>Quantité</dt><dd>Le nombre de rouleaux ou de cartons</dd></div>
+          <div><dt>Dimensions</dt><dd>La largeur du ruban et la longueur du rouleau</dd></div>
+          <div><dt>Couleur du fond</dt><dd>Havane, transparent ou blanc</dd></div>
+          <div><dt>Impression</dt><dd>Le logo ou le texte à imprimer, et ses couleurs</dd></div>
+      </dl>
+      <p>Le formulaire rédige un e-mail. Joignez-y votre logo avant de l’envoyer.</p>
+      <a class="bouton" href="#contact" data-produit="Adhésif publicitaire">Demander un devis</a>
+    </section>
+  </div>
+</dialog>
+
+<dialog class="detail" id="fiche-poignee" aria-labelledby="titre-fiche-poignee">
+  <div class="detail__barre">
+    <div class="cadre">
+      <a class="bouton bouton--contour" href="#produits" data-retour><span aria-hidden="true">←&nbsp;</span>Retour</a>
+      <a class="bouton" href="#contact" data-produit="Adhésif de poignée">Demander un devis</a>
+    </div>
+  </div>
+  <div class="cadre detail__corps">
+    <div class="detail__tete">
+      <div>
+        <h2 id="titre-fiche-poignee">Adhésif de poignée</h2>
+        <p>Une bande dont les deux extrémités se collent sur les côtés du pack. La partie centrale forme la poignée que l’on prend en main. Imprimée, elle montre aussi votre marque.</p>
+      </div>
+      <svg class="detail__visuel--vif" id="svg-pack-detail" viewBox="0 0 640 430" role="img" aria-label="Pack de six bouteilles d’eau avec une poignée adhésive imprimée"></svg>
+    </div>
+
+    <div class="detail__bloc detail__duo">
+      <section>
+        <h3>Usages</h3>
+        <ul class="usages">
+          <li>Porter les packs de bouteilles d’eau</li>
+          <li>Porter les packs de boissons</li>
+          <li>Porter les lots de produits ménagers</li>
+        </ul>
+      </section>
+      <section>
+        <h3>Personnalisation</h3>
+        <p>La poignée peut rester unie ou recevoir une impression, par exemple votre logo ou un message. Le motif se place sur la partie visible de la bande. Vous validez la maquette avant l’impression.</p>
+      </section>
+    </div>
+
+    <section class="detail__bloc demande">
+      <h3>Informations à fournir pour un devis</h3>
+      <p>Si un point n’est pas encore fixé, écrivez «&nbsp;à définir&nbsp;» dans le formulaire.</p>
+      <dl>
+          <div><dt>Quantité</dt><dd>Le nombre de poignées ou de rouleaux</dd></div>
+          <div><dt>Pack à porter</dt><dd>Le type de produit, le nombre d’unités et le poids du pack</dd></div>
+          <div><dt>Dimensions</dt><dd>La largeur et la longueur de la poignée, si vous les connaissez</dd></div>
+          <div><dt>Couleurs</dt><dd>La couleur de la bande et celles de l’impression, ou «&nbsp;uni&nbsp;»</dd></div>
+          <div><dt>Impression</dt><dd>Le logo ou le texte à imprimer</dd></div>
+      </dl>
+      <p>Le formulaire rédige un e-mail. Joignez-y votre logo avant de l’envoyer.</p>
+      <a class="bouton" href="#contact" data-produit="Adhésif de poignée">Demander un devis</a>
+    </section>
+
+    <section class="detail__bloc" id="exemples-poignees">
+      <h3>Exemples de poignées</h3>
+      <p>Trois façons d’habiller la bande. Cliquez sur une image, ou touchez-la, pour l’agrandir.</p>
+
+      <article class="poignee" style="--l:1504;--h:1128;--px:724;--py:208;--pl:58;--ph:90">
+        <div class="poignee__texte">
+          <h4>Dégradé bleu, lettrage vertical</h4>
+          <p>La bande passe du bleu clair en haut au bleu vif en bas. Un lettrage bleu marine y est imprimé à la verticale. Le haut de la poignée n’apparaît pas sur cette image.</p>
+        </div>
+        <button class="loupe poignee__gros" type="button" data-zoom="poignee">
+          <span class="vue" style="--vx:715.5;--vy:188;--vl:75;--vh:131.25"><img src="images/messad.jpg" width="1504" height="1128" loading="lazy" decoding="async" alt="Gros plan d’une poignée en dégradé, du bleu clair au bleu vif, avec un lettrage vertical bleu marine"></span>
+          <span class="loupe__legende"><strong>La poignée en gros plan</strong> <span>Agrandir</span></span>
+        </button>
+        <button class="loupe poignee__pack" type="button" data-zoom="entier">
+          <span class="vue" style="--vx:322;--vy:140;--vl:860;--vh:860"><img src="images/messad.jpg" width="1504" height="1128" loading="lazy" decoding="async" alt="Pack de six bouteilles, avec la poignée bleue encadrée au-dessus du bouchon central"><span class="vue__cadre"></span></span>
+          <span class="loupe__legende"><strong>Sa place sur le pack</strong> <span>Agrandir</span></span>
+        </button>
+      </article>
+
+      <article class="poignee" style="--l:1068;--h:967;--px:538;--py:126;--pl:56;--ph:216">
+        <div class="poignee__texte">
+          <h4>Fond uni, logo clair</h4>
+          <p>Un bleu profond uni couvre toute la bande. Le logo blanc se lit à la verticale, accompagné d’un texte arabe en bleu clair. Le contraste le garde lisible malgré la faible largeur.</p>
+        </div>
+        <button class="loupe poignee__gros" type="button" data-zoom="poignee">
+          <span class="vue" style="--vx:497.5;--vy:114;--vl:137.2;--vh:240.1"><img src="images/azaghar.jpg" width="1068" height="967" loading="lazy" decoding="async" alt="Gros plan d’une poignée bleu profond avec un logo blanc vertical et un texte arabe bleu clair"></span>
+          <span class="loupe__legende"><strong>La poignée en gros plan</strong> <span>Agrandir</span></span>
+        </button>
+        <button class="loupe poignee__pack" type="button" data-zoom="entier">
+          <span class="vue" style="--vx:186;--vy:90;--vl:760;--vh:760"><img src="images/azaghar.jpg" width="1068" height="967" loading="lazy" decoding="async" alt="Pack de six bouteilles, avec la poignée bleu profond encadrée au centre"><span class="vue__cadre"></span></span>
+          <span class="loupe__legende"><strong>Sa place sur le pack</strong> <span>Agrandir</span></span>
+        </button>
+      </article>
+
+      <article class="poignee" style="--l:1229;--h:1280;--px:565;--py:129;--pl:106;--ph:325">
+        <div class="poignee__texte">
+          <h4>Offre promotionnelle, français et arabe</h4>
+          <p>Sur un fond jaune, un bloc rouge annonce «&nbsp;7&nbsp;bouteilles&nbsp;», suivi de «&nbsp;+1&nbsp;offerte&nbsp;». Chaque mention figure en français et en arabe. Ici, la poignée porte la promotion.</p>
+        </div>
+        <button class="loupe poignee__gros" type="button" data-zoom="poignee">
+          <span class="vue" style="--vx:516;--vy:113;--vl:204;--vh:357"><img src="images/ifri.png" width="1229" height="1280" loading="lazy" decoding="async" alt="Gros plan d’une poignée jaune avec un bloc rouge « 7 bouteilles » et la mention « +1 offerte », en français et en arabe"></span>
+          <span class="loupe__legende"><strong>La poignée en gros plan</strong> <span>Agrandir</span></span>
+        </button>
+        <button class="loupe poignee__pack" type="button" data-zoom="entier">
+          <span class="vue" style="--vx:85;--vy:90;--vl:1060;--vh:1060"><img src="images/ifri.png" width="1229" height="1280" loading="lazy" decoding="async" alt="Pack de huit bouteilles sous film violet et bleu, avec la poignée jaune et rouge encadrée au centre"><span class="vue__cadre"></span></span>
+          <span class="loupe__legende"><strong>Sa place sur le pack</strong> <span>Agrandir</span></span>
+        </button>
+      </article>
+
+      <p class="poignees__note">Images présentées à titre d’exemple. Les marques visibles appartiennent à leurs propriétaires. Leur présence ici ne signifie pas qu’elles sont clientes d’ADHEPRINT.</p>
+    </section>
+  </div>
+</dialog>
+
+<!-- Image agrandie -->
+<dialog class="zoom sombre" id="zoom" aria-label="Image agrandie">
+  <div class="zoom__scene" id="zoom-scene"><img id="zoom-image" alt="" draggable="false"></div>
+  <div class="zoom__barre">
+    <button class="bouton bouton--signe" type="button" id="zoom-moins" aria-label="Réduire">−</button>
+    <button class="bouton bouton--signe" type="button" id="zoom-plus" aria-label="Agrandir">+</button>
+    <button class="bouton" type="button" id="zoom-poignee">Poignée</button>
+    <button class="bouton" type="button" id="zoom-entier">Image entière</button>
+    <button class="bouton" type="button" id="zoom-fermer">Fermer</button>
+  </div>
+</dialog>
 
 <!-- Sert uniquement à mesurer la largeur des lettres -->
 <svg width="0" height="0" style="position:absolute;visibility:hidden" aria-hidden="true"><text id="mesure" class="encre" style="text-anchor:start" font-size="100"></text></svg>
@@ -1085,6 +1351,10 @@ select.saisie {
     var texte = texteMarque();
     rouleaux($("svg-rouleaux"), texte);
     pack($("svg-pack"), texte);
+    /* Mêmes dessins dans les fiches détaillées */
+    rouleaux($("svg-rouleaux-detail"), texte);
+    pack($("svg-pack-detail"), texte);
+    Object.keys(RUBANS).forEach(function (r) { plat($("svg-fond-" + r), r, ENCRES.bleu.teinte, texte); });
   }
 
   /* ========================================================================
@@ -1285,6 +1555,159 @@ select.saisie {
       etat.textContent = "Texte copié. Collez-le dans un e-mail adressé à " + adresse + ".";
     }, echec);
   });
+
+  /* ========================================================================
+     6. Fiches détaillées
+     L’adresse de la page suit la fiche ouverte (#fiche-…) : la touche « Précédent »
+     du navigateur ou du téléphone la ferme, et une fiche peut être partagée par un lien.
+     ======================================================================== */
+
+  var fiches = Array.prototype.slice.call(document.querySelectorAll(".detail"));
+  var ouvertParLien = false, suite = false;      /* suite : on quitte la fiche pour une autre rubrique */
+
+  function suivreAdresse() {
+    var cible = fiches.filter(function (f) { return "#" + f.id === location.hash; })[0];
+    fiches.forEach(function (f) {
+      if (!f.open || f === cible) { return; }
+      f.close();
+      document.documentElement.classList.remove("fige");
+      var titre = suite && document.querySelector(location.hash + " h2");
+      if (titre) { titre.tabIndex = -1; }
+      (titre || document.querySelector('[data-fiche][href="#' + f.id + '"]')).focus({ preventScroll: true });
+    });
+    if (cible && !cible.open) {
+      if (ouvertParLien) { history.replaceState({ fiche: true }, ""); }
+      document.documentElement.classList.add("fige");
+      cible.showModal();
+      cible.scrollTop = 0;
+    }
+    ouvertParLien = suite = false;
+  }
+  function quitterFiche() {
+    if (history.state && history.state.fiche) { history.back(); } else { location.replace("#produits"); }
+  }
+
+  document.querySelectorAll("[data-fiche]").forEach(function (a) { a.addEventListener("click", function () { ouvertParLien = true; }); });
+  fiches.forEach(function (f) {
+    f.querySelector("[data-retour]").addEventListener("click", function (e) { e.preventDefault(); quitterFiche(); });
+    f.querySelectorAll("[data-produit], [data-suite]").forEach(function (a) { a.addEventListener("click", function () { suite = true; }); });
+    f.addEventListener("cancel", function (e) { if (e.target === f) { e.preventDefault(); quitterFiche(); } });
+    f.addEventListener("close", function () { if (!f.open && location.hash === "#" + f.id) { quitterFiche(); } });
+  });
+  window.addEventListener("hashchange", suivreAdresse);
+
+  /* ========================================================================
+     7. Image agrandie : glisser, pincer, molette, boutons ou clavier
+     ======================================================================== */
+
+  var zoom = $("zoom"), sceneZoom = $("zoom-scene"), image = $("zoom-image");
+  var photo = null, vue = { x: 0, y: 0, e: 1 }, doigts = {};
+
+  function bornes() {
+    var L = sceneZoom.clientWidth, H = sceneZoom.clientHeight;
+    return { L: L, H: H, min: Math.min(L / photo.l, H / photo.h), max: 4 * Math.min(L / photo.pl, H / photo.ph) };
+  }
+  function placerVue() {
+    var b = bornes(), l = photo.l * vue.e, h = photo.h * vue.e;
+    /* L’image reste centrée si elle est plus petite que l’écran, sinon elle le recouvre */
+    vue.x = l <= b.L ? (b.L - l) / 2 : Math.min(0, Math.max(b.L - l, vue.x));
+    vue.y = h <= b.H ? (b.H - h) / 2 : Math.min(0, Math.max(b.H - h, vue.y));
+    image.style.transform = "translate(" + vue.x + "px," + vue.y + "px) scale(" + vue.e + ")";
+  }
+  function cadrer(quoi) {
+    var b = bornes(), p = photo;
+    vue.e = quoi === "poignee" ? Math.min(b.L / p.pl, b.H / p.ph) * .82 : b.min;
+    vue.x = b.L / 2 - (p.px + p.pl / 2) * vue.e;
+    vue.y = b.H / 2 - (p.py + p.ph / 2) * vue.e;
+    photo.cadrage = quoi;
+    placerVue();
+  }
+  /* Agrandit autour du point (x, y) de l’écran, qui reste fixe */
+  function grossir(facteur, x, y) {
+    var b = bornes(), e = Math.max(b.min, Math.min(b.max, vue.e * facteur));
+    if (x === undefined) { x = b.L / 2; y = b.H / 2; }
+    vue.x = x - (x - vue.x) * e / vue.e;
+    vue.y = y - (y - vue.y) * e / vue.e;
+    vue.e = e;
+    photo.cadrage = null;
+    placerVue();
+  }
+  function deplacer(dx, dy) { vue.x += dx; vue.y += dy; photo.cadrage = null; placerVue(); }
+  function direct(oui) { sceneZoom.classList.toggle("direct", oui); }
+
+  document.querySelectorAll("[data-zoom]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var source = b.querySelector("img"), style = getComputedStyle(b), v = function (nom) { return parseFloat(style.getPropertyValue(nom)); };
+      photo = { l: v("--l"), h: v("--h"), px: v("--px"), py: v("--py"), pl: v("--pl"), ph: v("--ph") };
+      image.src = source.getAttribute("src");
+      image.alt = source.alt;
+      image.width = photo.l;
+      image.height = photo.h;
+      doigts = {};
+      history.pushState({ fiche: history.state && history.state.fiche, zoom: true }, "");
+      zoom.showModal();
+      direct(true);
+      cadrer(b.dataset.zoom);
+      requestAnimationFrame(function () { direct(false); });
+    });
+  });
+  $("zoom-plus").addEventListener("click", function () { grossir(1.5); });
+  $("zoom-moins").addEventListener("click", function () { grossir(1 / 1.5); });
+  $("zoom-poignee").addEventListener("click", function () { cadrer("poignee"); });
+  $("zoom-entier").addEventListener("click", function () { cadrer("entier"); });
+  $("zoom-fermer").addEventListener("click", function () { zoom.close(); });
+  zoom.addEventListener("close", function () { if (history.state && history.state.zoom) { history.back(); } });
+  window.addEventListener("popstate", function () { if (zoom.open) { zoom.close(); } });
+  window.addEventListener("resize", function () {
+    if (!zoom.open) { return; }
+    if (photo.cadrage) { cadrer(photo.cadrage); } else { grossir(1); }
+  });
+
+  zoom.addEventListener("keydown", function (e) {
+    var fleches = { ArrowLeft: [80, 0], ArrowRight: [-80, 0], ArrowUp: [0, 80], ArrowDown: [0, -80] };
+    if (e.ctrlKey || e.metaKey || e.altKey) { return; }
+    if (fleches[e.key]) { deplacer(fleches[e.key][0], fleches[e.key][1]); }
+    else if (e.key === "+" || e.key === "=") { grossir(1.5); }
+    else if (e.key === "-") { grossir(1 / 1.5); }
+    else { return; }
+    e.preventDefault();
+  });
+  sceneZoom.addEventListener("wheel", function (e) {
+    var r = sceneZoom.getBoundingClientRect();
+    e.preventDefault();
+    direct(true);
+    grossir(Math.exp(-Math.max(-60, Math.min(60, e.deltaY)) * .005), e.clientX - r.left, e.clientY - r.top);
+  }, { passive: false });
+
+  function milieu() {
+    var p = Object.keys(doigts).map(function (id) { return doigts[id]; }), r = sceneZoom.getBoundingClientRect(), q = p[1] || p[0];
+    return { x: (p[0].x + q.x) / 2 - r.left, y: (p[0].y + q.y) / 2 - r.top, d: Math.hypot(p[0].x - q.x, p[0].y - q.y) };
+  }
+  sceneZoom.addEventListener("pointerdown", function (e) {
+    if (e.button || Object.keys(doigts).length > 1) { return; }
+    doigts[e.pointerId] = { x: e.clientX, y: e.clientY };
+    sceneZoom.setPointerCapture(e.pointerId);
+    sceneZoom.classList.add("tire");
+    direct(true);
+  });
+  sceneZoom.addEventListener("pointermove", function (e) {
+    if (!doigts[e.pointerId]) { return; }
+    var avant = milieu(), apres;
+    doigts[e.pointerId] = { x: e.clientX, y: e.clientY };
+    apres = milieu();
+    deplacer(apres.x - avant.x, apres.y - avant.y);
+    if (avant.d && apres.d) { grossir(apres.d / avant.d, apres.x, apres.y); }
+  });
+  ["pointerup", "pointercancel"].forEach(function (type) {
+    sceneZoom.addEventListener(type, function (e) {
+      delete doigts[e.pointerId];
+      if (!Object.keys(doigts).length) { sceneZoom.classList.remove("tire"); direct(false); }
+    });
+  });
+
+  /* Page rechargée alors qu’une image était agrandie : on revient à la fiche */
+  if (history.state && history.state.zoom) { history.back(); }
+  suivreAdresse();
 
   $("annee").textContent = new Date().getFullYear();
 })();
