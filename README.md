@@ -12,6 +12,14 @@ Remplacez les coordonnées fictives dans le pied de page de `index.html` (cherch
 
 Le site n'a pas de serveur. Le formulaire vérifie les champs et rédige un e-mail que le visiteur envoie depuis sa propre messagerie.
 
+## Références clients
+
+La rubrique « Nos références clients » affiche quatre logos : Nestlé Pure Life, Candia, Soummam et Saïda. Les images sont intégrées dans `index.html` ; le dossier `logos/` en garde une copie PNG à fond transparent. Le site fonctionne sans ce dossier.
+
+Pour changer un logo, remplacez le `src` de l'image dans la section `id="references"` et adaptez `width`, `height` et `alt`.
+
+Ces logos appartiennent à leurs propriétaires. Demandez l'accord de chaque client avant la mise en ligne.
+
 ## Police
 
 Archivo (Omnibus-Type), licence SIL Open Font License 1.1.
