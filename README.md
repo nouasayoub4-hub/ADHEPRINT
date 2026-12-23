@@ -14,7 +14,9 @@ Le site n'a pas de serveur. Le formulaire vérifie les champs et rédige un e-ma
 
 ## Références clients
 
-La rubrique « Nos références clients » affiche quatre logos : Nestlé Pure Life, Candia, Soummam et Saïda. Les images sont intégrées dans `index.html` ; le dossier `logos/` en garde une copie PNG à fond transparent. Le site fonctionne sans ce dossier.
+La rubrique « Nos références clients » affiche onze logos : Nestlé Pure Life, Candia, Soummam, Saïda, Ichemoul, Messerghine, Aninos, Baniane, Noua, Ayris et Hayat. Les images sont intégrées dans `index.html` ; le dossier `logos/` en garde une copie PNG à fond transparent. Le site fonctionne sans ce dossier.
+
+Les logos Ichemoul, Aninos, Baniane, Noua et Hayat ont été détourés à partir d'images de bouteilles, de packs ou de bannières trouvées en ligne, avec de légères retouches (reflets, bulles). Ceux de Baniane et de Hayat n'ont pas pu être comparés à une photo officielle. Remplacez-les dès que possible par les fichiers fournis par ces clients.
 
 Pour changer un logo, remplacez le `src` de l'image dans la section `id="references"` et adaptez `width`, `height` et `alt`.
 
