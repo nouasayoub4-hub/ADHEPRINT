@@ -213,7 +213,10 @@ a { color: var(--bleu-vif); text-underline-offset: .2em; }
 .scene__3d.tire { cursor: grabbing; }
 .scene__tourner { flex: none; display: flex; align-items: center; justify-content: center; gap: .9rem; padding: .3rem 1.1rem .9rem; font-weight: 700; color: var(--bleu); }
 .scene__tourner input { width: min(320px, 62%); height: 36px; accent-color: var(--bleu-vif); cursor: pointer; }
-.scene__bande { flex: none; display: block; width: calc(100% - 2.2rem); height: auto; margin: 0 1.1rem 1.1rem; box-shadow: 0 2px 6px rgba(21, 19, 53, .22); }
+.scene__bande { flex: none; display: block; width: calc(100% - 2.2rem); height: auto; margin: 0 1.1rem; }
+.scene__parties { --bout: 17%; flex: none; display: grid; grid-template-columns: var(--bout) minmax(0, 1fr) var(--bout); margin: .45rem 1.1rem 1.1rem; font-size: .86rem; font-weight: 600; line-height: 1.3; text-align: center; color: var(--bleu); }
+.scene__parties span { padding-top: .35rem; border-top: 2px solid var(--bleu); }
+.scene__parties span:nth-child(2) { margin: 0 .4rem; border-color: var(--bleu-vif); }
 
 @media (max-width: 960px) {
   .atelier { grid-template-columns: minmax(0, 1fr); }
@@ -629,7 +632,7 @@ main h2:focus { outline: none; }
   <section class="section" id="atelier-poignee" aria-labelledby="titre-atelier-poignee">
     <div class="cadre">
       <h2 id="titre-atelier-poignee">Créez votre poignée en 3D</h2>
-      <p class="intro">Ajoutez votre nom ou votre logo, choisissez les couleurs, puis faites tourner le pack.</p>
+      <p class="intro">Ajoutez votre nom ou votre logo, choisissez les couleurs, puis faites tourner le pack. Les deux bouts transparents portent la colle et se fixent sur le fardeau. La partie du milieu porte votre impression.</p>
 
       <div class="atelier">
         <div class="reglages">
@@ -644,7 +647,7 @@ main h2:focus { outline: none; }
             <button class="lien-bouton" id="p3-logo-retirer" type="button" hidden>Retirer le logo</button>
           </div>
           <fieldset>
-            <legend>Couleur de la bande</legend>
+            <legend>Couleur de la partie du milieu</legend>
             <div class="choix choix--six">
               <label><input type="radio" name="p3-fond" value="blanc"><span class="pastille" style="background:#ffffff"></span><span class="nom">Blanc</span></label>
               <label><input type="radio" name="p3-fond" value="jaune"><span class="pastille" style="background:#ffd91a"></span><span class="nom">Jaune</span></label>
@@ -676,6 +679,7 @@ main h2:focus { outline: none; }
           <canvas class="scene__3d" id="p3-toile" role="img" aria-label="Pack de six bouteilles en 3D avec votre poignée"></canvas>
           <div class="scene__tourner"><label for="p3-angle">Tourner</label><input id="p3-angle" type="range" min="-180" max="180" step="1" value="32"></div>
           <canvas class="scene__bande" id="p3-bande" aria-hidden="true"></canvas>
+          <div class="scene__parties" id="p3-parties"><span>Colle</span><span>Logo et texte</span><span>Colle</span></div>
           <figcaption>
             <strong id="p3-legende" aria-live="polite"></strong>
             <span>Simulation, sans valeur contractuelle</span>
@@ -1941,24 +1945,26 @@ main h2:focus { outline: none; }
     var logo = null, motif = document.createElement("canvas"), gl, dessiner3d = function () {};
     motif.width = 2048; motif.height = 256;
 
-    /* --- Trajet de la bande : devant du pack, boucle au-dessus des bouchons, arrière --- */
-    var LARGEUR = .6, trajet = [], long = [0], i;
-    for (i = 0; i <= 12; i++) { trajet.push([1.2 + i / 12 * 1.15, 1.035]); }                       /* [hauteur, profondeur] */
+    /* --- Trajet de la bande. Bouts transparents collés devant et derrière le pack,
+       partie imprimée au milieu, en boucle au-dessus des bouchons --- */
+    var LARGEUR = .6, PROF = 1.035, BAS = .55, JOINT = 1.76, BOUT = JOINT - BAS, trajet = [], long = [0], i;
+    for (i = 0; i <= 6; i++) { trajet.push([JOINT + i / 6 * (2.35 - JOINT), PROF]); }               /* [hauteur, profondeur] */
     for (i = 1; i < 72; i++) {
       var t = Math.PI * i / 72, c = Math.cos(t);
-      trajet.push([2.35 + 1.5 * Math.pow(Math.sin(t), .72), 1.035 * Math.sign(c) * Math.pow(Math.abs(c), .72)]);
+      trajet.push([2.35 + 1.5 * Math.pow(Math.sin(t), .72), PROF * Math.sign(c) * Math.pow(Math.abs(c), .72)]);
     }
-    for (i = 12; i >= 0; i--) { trajet.push([1.2 + i / 12 * 1.15, -1.035]); }
+    for (i = 6; i >= 0; i--) { trajet.push([JOINT + i / 6 * (2.35 - JOINT), -PROF]); }
     for (i = 1; i < trajet.length; i++) { long.push(long[i - 1] + Math.hypot(trajet[i][0] - trajet[i - 1][0], trajet[i][1] - trajet[i - 1][1])); }
-    var LONGUEUR = long[long.length - 1];
+    var LONGUEUR = long[long.length - 1], TOTAL = LONGUEUR + 2 * BOUT;                             /* partie imprimée, bande entière */
+    $("p3-parties").style.setProperty("--bout", (100 * BOUT / TOTAL).toFixed(2) + "%");
 
     function teinte(nom) { return document.querySelector('input[name="' + nom + '"]:checked').value; }
     function texte() { return champ.value.trim().replace(/\s+/g, " "); }
 
-    /* --- Motif imprimé, dessiné à plat (100 unités = 1 unité 3D) --- */
+    /* --- Motif de la partie imprimée, dessiné à plat (100 unités = 1 unité 3D) --- */
     function dessinerMotif() {
       var x = motif.getContext("2d"), L = LONGUEUR * 100, H = LARGEUR * 100, mot = texte() || (logo ? "" : "Votre marque");
-      var corps = 36, hl = 0, ll = 0, lt = 0, ecart = logo && mot ? 12 : 0, max = 205, k;
+      var corps = 36, hl = 0, ll = 0, lt = 0, ecart = logo && mot ? 12 : 0, max = 180, k;
       x.setTransform(2048 / L, 0, 0, 256 / H, 0, 0);
       x.fillStyle = TEINTES[teinte("p3-fond")][1];
       x.fillRect(0, 0, L, H);
@@ -1967,7 +1973,8 @@ main h2:focus { outline: none; }
       if (mot) { lt = x.measureText(mot).width; }
       if (logo) { hl = 46; ll = hl * logo.largeur / logo.hauteur; if (ll > 200) { hl *= 200 / ll; ll = 200; } }
       k = Math.min(1, max / (ll + ecart + lt));
-      [122, L - 122].forEach(function (centre) {
+      var bord = Math.max(92, 14 + k * (ll + ecart + lt) / 2);
+      [bord, L - bord].forEach(function (centre) {
         x.save();
         x.translate(centre, H / 2); x.scale(k, k); x.translate(-(ll + ecart + lt) / 2, 0);
         if (logo) { x.drawImage(logo.image, 0, -hl / 2, ll, hl); }
@@ -1975,21 +1982,39 @@ main h2:focus { outline: none; }
         x.fillText(mot, ll + ecart, corps * .04);
         x.restore();
       });
-      bande.width = 1600; bande.height = Math.round(1600 * LARGEUR / LONGUEUR);
-      bande.getContext("2d").drawImage(motif, 0, 0, bande.width, bande.height);
+      dessinerBande();
+    }
+
+    /* --- Bande entière à plat : colle transparente, impression, colle transparente --- */
+    function dessinerBande() {
+      var l = bande.width = 1600, h = bande.height = Math.round(1600 * LARGEUR / TOTAL), b = l * BOUT / TOTAL, x = bande.getContext("2d");
+      [0, l - b].forEach(function (g) {
+        x.save();
+        x.beginPath(); x.rect(g, 0, b, h); x.clip();
+        x.fillStyle = "rgba(255, 255, 255, .5)"; x.fillRect(g, 0, b, h);
+        x.fillStyle = "rgba(255, 255, 255, .75)";
+        [[.12, .2], [.4, .07], [.68, .13]].forEach(function (r) {                                    /* reflets du film */
+          var d = g + r[0] * b, e = r[1] * b;
+          x.beginPath(); x.moveTo(d + h * .5, 0); x.lineTo(d + e + h * .5, 0); x.lineTo(d + e, h); x.lineTo(d, h); x.fill();
+        });
+        x.strokeStyle = "#7fa9c2"; x.lineWidth = 5; x.strokeRect(g, 0, b, h);
+        x.restore();
+      });
+      x.drawImage(motif, b, 0, l - 2 * b, h);
+      if (teinte("p3-fond") === "blanc") { x.strokeStyle = "#7fa9c2"; x.lineWidth = 3; x.strokeRect(b, 1.5, l - 2 * b, h - 3); }
     }
 
     function legende(complet) {
-      return "Bande " + TEINTES[teinte("p3-fond")][0] + (texte() || !logo ? ", texte " + teinte("p3-encre") + (complet && texte() ? " «\u00a0" + texte() + "\u00a0»" : "") : "") + (logo ? ", avec logo" : "");
+      return "Partie du milieu " + TEINTES[teinte("p3-fond")][0] + (texte() || !logo ? ", texte " + teinte("p3-encre") + (complet && texte() ? " «\u00a0" + texte() + "\u00a0»" : "") : "") + (logo ? ", avec logo" : "");
     }
     function actualiser() {
       var fond = teinte("p3-fond"), encres = document.querySelectorAll('input[name="p3-encre"]');
-      /* Un texte de la couleur de la bande serait invisible */
+      /* Un texte de la couleur du fond serait invisible */
       encres.forEach(function (e) { e.disabled = e.value === fond; });
       if (teinte("p3-encre") === fond) { document.querySelector('input[name="p3-encre"][value="' + (fond === "blanc" ? "bleu" : "blanc") + '"]').checked = true; }
       dessinerMotif();
       $("p3-legende").textContent = legende();
-      toile.setAttribute("aria-label", "Pack de six bouteilles en 3D. " + legende(true));
+      toile.setAttribute("aria-label", "Pack de six bouteilles en 3D, poignée collée par deux bouts transparents. " + legende(true));
       dessiner3d(true);
     }
 
@@ -2014,6 +2039,11 @@ main h2:focus { outline: none; }
       for (var j = 0; j < trajet.length - 1; j++) { tri(f, s(j, 0), s(j, 1), s(j + 1, 1)); tri(f, s(j, 0), s(j + 1, 1), s(j + 1, 0)); }
       return f;
     }
+    function boutTransparent(z) {                                      /* z : devant (+) ou derrière (−) */
+      var f = forme(), s = function (u, v) { return [(v - .5) * LARGEUR, JOINT - u * BOUT, z, 0, 0, z > 0 ? 1 : -1, u, v]; };
+      tri(f, s(0, 0), s(1, 0), s(1, 1)); tri(f, s(0, 0), s(1, 1), s(0, 1));
+      return f;
+    }
     function sol() {
       var f = forme(), s = function (x, z) { return [x * 2.55, 0, z * 1.95, 0, 1, 0, x, z]; };
       tri(f, s(-1, -1), s(1, 1), s(1, -1)); tri(f, s(-1, -1), s(-1, 1), s(1, 1));
@@ -2031,10 +2061,14 @@ main h2:focus { outline: none; }
       gl.attachShader(prog, nuanceur(gl.FRAGMENT_SHADER,
         "precision mediump float;varying vec3 P;varying vec3 N;varying vec2 T;uniform vec3 o;uniform vec3 k;uniform vec3 k2;uniform vec4 c;uniform float g;uniform sampler2D s;" +
         "void main(){" +
-        "if(g>2.5){float r=length(T*vec2(1.05,1.15));gl_FragColor=vec4(vec3(.08,.07,.2)*1.,1.)*(.34*smoothstep(1.,.25,r));return;}" +
+        "if(g>2.5&&g<3.5){float r=length(T*vec2(1.05,1.15));gl_FragColor=vec4(vec3(.08,.07,.2)*1.,1.)*(.34*smoothstep(1.,.25,r));return;}" +
         "vec3 V=normalize(o-P);vec3 n=normalize(N);if(dot(n,V)<0.)n=-n;" +
         "vec3 L=normalize(k),L2=normalize(k2);" +
         "float d=.62+.36*max(dot(n,L),0.)+.12*max(dot(n,L2),0.);float e=pow(max(dot(n,normalize(L+V)),0.),46.);float f=pow(1.-max(dot(n,V),0.),2.2);" +
+        /* Film adhésif transparent : voile léger, reflets en biais, bords visibles */
+        "if(g>3.5){float w=T.x*2.1+T.y*.5;float s1=smoothstep(.0,.03,w-.35)*smoothstep(.0,.03,.72-w)+.6*smoothstep(.0,.03,w-.92)*smoothstep(.0,.03,1.04-w)+.8*smoothstep(.0,.03,w-1.6)*smoothstep(.0,.03,1.86-w);" +
+        "float y=min(T.y,1.-T.y);float h=max(1.-smoothstep(.0,.035,y),1.-smoothstep(.0,.017,1.-T.x));" +
+        "float a=.2+.2*s1+.3*f+e*.4;vec3 q=mix(vec3(.93,.98,1.),vec3(.98,1.,1.),s1);a=mix(a,.8,h);q=mix(q,vec3(.8,.91,.97),h);a=min(a,1.);gl_FragColor=vec4(q*a,a);return;}" +
         "vec4 b=c;" +
         "if(g>1.5){b=gl_FrontFacing?texture2D(s,T):vec4(.93,.94,.95,1.);vec3 q=b.rgb*d+e*.28;gl_FragColor=vec4(q,1.);return;}" +
         "if(g>.5){vec3 q=mix(vec3(.88,.96,1.),vec3(.47,.71,.88),f)*(d+.08)+e*.75;float a=mix(.42,.92,f)+e*.4;a=min(a,1.);gl_FragColor=vec4(q*a,a);return;}" +
@@ -2049,7 +2083,7 @@ main h2:focus { outline: none; }
       var corps = charger(tour([[0, .05], [.36, 0], [.45, .04], [.5, .16], [.5, .42], [.478, .48], [.5, .54], [.5, .68], [.478, .74], [.5, .8], [.5, 1.9], [.478, 1.96], [.5, 2.02], [.5, 2.2], [.475, 2.4], [.4, 2.64], [.29, 2.86], [.19, 3.0], [.165, 3.06], [.165, 3.2]]));
       var bouchon = charger(tour([[.165, 3.13], [.2, 3.13], [.2, 3.36], [.18, 3.39], [0, 3.395]]));
       var etiquette = charger(tour([[.507, .95], [.507, 1.75]]));
-      var poignee = charger(ruban()), ombre = charger(sol());
+      var poignee = charger(ruban()), bouts = [charger(boutTransparent(PROF)), charger(boutTransparent(-PROF))], ombre = charger(sol());
 
       gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
@@ -2096,6 +2130,10 @@ main h2:focus { outline: none; }
 
         gl.depthMask(false); tracer(ombre, 3); gl.depthMask(true);
         tracer(poignee, 2);
+        /* Le bout transparent du fond se dessine avant les bouteilles, celui de devant après */
+        var devant = ca >= 0 ? 0 : 1;
+        function coller(n) { gl.depthMask(false); tracer(bouts[n], 4); gl.depthMask(true); }
+        coller(1 - devant);
         /* Bouteilles transparentes : de la plus lointaine à la plus proche */
         var places = [];
         [-1.02, 0, 1.02].forEach(function (x) { [-.51, .51].forEach(function (z) { places.push([x, 0, z]); }); });
@@ -2107,6 +2145,7 @@ main h2:focus { outline: none; }
           tracer(corps, 1, null, d);
           gl.disable(gl.CULL_FACE);
         });
+        coller(devant);
       };
       return true;
     }
@@ -2149,16 +2188,20 @@ main h2:focus { outline: none; }
 
     $("p3-devis").addEventListener("click", function () {
       remplir("produit", "Adhésif de poignée");
-      remplir("couleurs", legende(true) + (logo ? " à joindre" : ""));
+      remplir("couleurs", legende(true) + (logo ? " à joindre" : "") + ". Deux bouts transparents avec colle.");
     });
     $("p3-image").addEventListener("click", function () {
       var c = document.createElement("canvas"), x = c.getContext("2d"), L = 1200, h3 = gl ? Math.min(900, L * toile.height / toile.width) : 0, hb = 1080 * bande.height / bande.width;
-      c.width = L; c.height = h3 + hb + 130;
+      c.width = L; c.height = h3 + hb + 165;
       x.fillStyle = "#eaf4fa"; x.fillRect(0, 0, L, c.height);
       if (gl) { dessiner3d(); var l3 = h3 * toile.width / toile.height; x.drawImage(toile, (L - l3) / 2, 0, l3, h3); }
       x.drawImage(bande, 60, h3 + 30, 1080, hb);
       x.fillStyle = "#1f1d4c"; x.font = "600 24px sans-serif";
-      x.fillText(legende() + ". Simulation ADHEPRINT, sans valeur contractuelle.", 60, h3 + hb + 85);
+      x.textAlign = "center";
+      var b1 = 1080 * BOUT / TOTAL;
+      [[60 + b1 / 2, "Colle"], [600, "Logo et texte"], [1140 - b1 / 2, "Colle"]].forEach(function (n) { x.fillText(n[1], n[0], h3 + hb + 62); });
+      x.textAlign = "left";
+      x.fillText(legende() + ". Simulation ADHEPRINT, sans valeur contractuelle.", 60, h3 + hb + 120, 1080);
       c.toBlob(function (b) {
         var a = document.createElement("a");
         a.href = URL.createObjectURL(b); a.download = "poignee-adheprint.png"; a.click();

@@ -51,7 +51,7 @@ Pour remplacer une image, adaptez dans `index.html` (classe `poignee`) :
 
 ## Atelier 3D
 
-La rubrique « Créez votre poignée en 3D » affiche un pack et sa poignée avec le texte, le logo et les couleurs du visiteur. Elle est écrite en WebGL, sans bibliothèque. Le logo choisi n'est envoyé nulle part. Sans WebGL, seule la bande à plat s'affiche.
+La rubrique « Créez votre poignée en 3D » affiche un pack et sa poignée avec le texte, le logo et les couleurs du visiteur. La poignée a trois parties : deux bouts transparents avec la colle, posés sur le fardeau, et une partie centrale imprimée. Leurs longueurs sont indicatives ; pour les adapter, changez `BAS` (bas des bouts) et `JOINT` (début de l'impression) dans la section 11 du script. Elle est écrite en WebGL, sans bibliothèque. Le logo choisi n'est envoyé nulle part. Sans WebGL, seule la bande à plat s'affiche.
 
 ## Références clients
 
